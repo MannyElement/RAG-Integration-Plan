@@ -1,0 +1,1357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ELEMENT Corpus-Grounded Mode — Design Document</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=Crimson+Pro:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+--c50:#E8FAF8;--c100:#B8F0EA;--c200:#8AE6DA;--c3:#4ECDC4;--c4:#36AFA7;--c5:#1A7A74;--c6:#0F5C57;--c7:#083F3C;
+--i950:#0A0A0C;--i9:#0D0D0F;--i8:#131315;--i7:#1A1A1C;--i6:#222224;--i5:#333336;--i4:#4A4A4E;--i3:#666669;--i2:#8A8A8D;--i1:#B0B0B3;--i0:#D4D4D6;--iw:#E8E8EA;
+--amber:#E8B86D;--limit:#E07B7B;--info:#63B3ED;
+--ui:'DM Sans',-apple-system,sans-serif;
+--nar:'Crimson Pro',Georgia,serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:var(--ui);background:var(--i950);color:var(--i0);line-height:1.6;-webkit-font-smoothing:antialiased;font-size:13px}
+ 
+/* NAVIGATION */
+nav{position:fixed;top:0;left:0;width:236px;height:100vh;background:var(--i9);border-right:1px solid var(--i7);padding:28px 18px;overflow-y:auto;z-index:10}
+nav .lg{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+nav .tl{width:24px;height:28px;border:1.5px solid var(--c3);border-radius:2px;display:flex;align-items:center;justify-content:center}
+nav .tl span{font-size:13px;color:var(--c3);font-weight:500}
+nav .br{font-size:11px;font-weight:500;color:var(--c3);letter-spacing:3px}
+nav .stitle{font-size:9px;color:var(--i4);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:24px;padding-left:34px}
+nav .ns{font-size:8px;color:var(--i4);letter-spacing:2px;text-transform:uppercase;margin:20px 0 8px;padding-left:2px;font-weight:500}
+nav a{display:block;color:var(--i2);text-decoration:none;padding:5px 8px;font-size:11.5px;transition:all .15s;border-radius:3px;line-height:1.3;cursor:pointer;margin-bottom:1px}
+nav a:hover{color:var(--c3);background:var(--i8)}
+nav a.active{color:var(--c3);background:var(--i7)}
+nav a.sub{padding-left:18px;font-size:10.5px}
+ 
+/* MAIN */
+main{margin-left:236px;max-width:920px;padding:48px 56px 160px}
+.pg{display:none}
+.pg.active{display:block;animation:fade .3s ease}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+ 
+/* TYPOGRAPHY */
+.pt{font-size:9px;color:var(--c3);letter-spacing:2.5px;text-transform:uppercase;font-weight:500;margin-bottom:8px}
+.pn{font-size:9px;color:var(--i4);letter-spacing:2px;text-transform:uppercase;font-weight:500;margin-bottom:6px}
+h1{font-size:32px;font-weight:300;color:var(--iw);margin-bottom:16px;line-height:1.2;letter-spacing:-0.5px}
+h2{font-size:18px;font-weight:500;color:var(--iw);margin:36px 0 14px;letter-spacing:-0.2px}
+h3{font-size:14px;font-weight:500;color:var(--i0);margin:24px 0 10px;letter-spacing:0.1px}
+h4{font-size:11px;font-weight:500;color:var(--c3);margin:20px 0 8px;letter-spacing:1px;text-transform:uppercase}
+.lead{font-family:var(--nar);font-size:18px;color:var(--i1);line-height:1.55;margin-bottom:32px;font-weight:400;font-style:italic}
+p{font-size:13px;color:var(--i1);line-height:1.7;margin-bottom:14px}
+p strong{color:var(--iw);font-weight:500}
+.note{font-size:11.5px;color:var(--i3);line-height:1.6;font-style:italic;margin-top:8px}
+ul,ol{margin:0 0 16px 18px;color:var(--i1);font-size:13px;line-height:1.7}
+li{margin-bottom:6px}
+ 
+/* SECTION DIVIDERS */
+.divider{display:flex;align-items:center;gap:14px;margin:48px 0 28px}
+.divider span{font-size:9px;letter-spacing:2.5px;text-transform:uppercase;font-weight:500;color:var(--c3);white-space:nowrap}
+.divider .ln{flex:1;height:1px;background:var(--i6)}
+ 
+/* CARDS */
+.card{background:var(--i9);border:1px solid var(--i7);border-radius:8px;padding:22px;margin-bottom:14px}
+.card-soft{background:var(--i8);border:1px solid var(--i6);border-radius:8px;padding:20px;margin-bottom:14px}
+.card-accent{background:linear-gradient(135deg,var(--i9) 0%,var(--i8) 100%);border:1px solid var(--c7);border-left:2px solid var(--c3);border-radius:8px;padding:22px;margin-bottom:14px}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:14px}
+.card .label{font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--c3);font-weight:500;margin-bottom:8px}
+.card h3{margin:0 0 8px;font-size:13px}
+.card p{margin-bottom:0;font-size:12px;color:var(--i2)}
+ 
+/* TABLES */
+table{width:100%;border-collapse:collapse;font-size:12px;margin-bottom:18px;background:var(--i9);border:1px solid var(--i7);border-radius:6px;overflow:hidden}
+th{text-align:left;font-weight:500;color:var(--c3);padding:10px 14px;border-bottom:1px solid var(--i6);font-size:9px;letter-spacing:1.5px;text-transform:uppercase;background:var(--i8)}
+td{padding:11px 14px;color:var(--i1);border-bottom:1px solid var(--i7);font-size:12px;vertical-align:top}
+tr:last-child td{border-bottom:none}
+td code,p code{font-family:'SF Mono','Fira Code',monospace;font-size:11px;color:var(--c3);background:var(--i7);padding:1px 6px;border-radius:3px}
+ 
+/* PILLS */
+.pill{display:inline-block;padding:2px 9px;border-radius:3px;font-size:9.5px;font-weight:500;letter-spacing:0.5px}
+.pill-c{background:rgba(78,205,196,0.12);color:var(--c3);border:1px solid rgba(78,205,196,0.3)}
+.pill-a{background:rgba(232,184,109,0.12);color:var(--amber);border:1px solid rgba(232,184,109,0.3)}
+.pill-l{background:rgba(224,123,123,0.12);color:var(--limit);border:1px solid rgba(224,123,123,0.3)}
+.pill-n{background:var(--i7);color:var(--i2);border:1px solid var(--i6)}
+.pill-i{background:rgba(99,179,237,0.12);color:var(--info);border:1px solid rgba(99,179,237,0.3)}
+ 
+/* PRINCIPLE NUMBER */
+.principle{display:flex;gap:18px;margin-bottom:24px;padding-bottom:24px;border-bottom:1px solid var(--i7)}
+.principle:last-child{border-bottom:none}
+.principle .num{font-family:var(--nar);font-size:32px;color:var(--c4);line-height:1;font-weight:300;min-width:36px}
+.principle .body{flex:1}
+.principle h3{margin-top:0}
+ 
+/* AGENT NAV */
+.agent-nav{display:flex;gap:4px;margin:0 0 32px;padding:6px;background:var(--i9);border:1px solid var(--i7);border-radius:8px;flex-wrap:wrap}
+.agent-tab{padding:8px 14px;font-size:11px;color:var(--i2);background:transparent;border:none;border-radius:5px;cursor:pointer;font-family:var(--ui);letter-spacing:0.5px;font-weight:500;transition:all .15s}
+.agent-tab:hover{color:var(--c3);background:var(--i7)}
+.agent-tab.active{color:var(--i950);background:var(--c3)}
+.agent-pg{display:none}
+.agent-pg.active{display:block}
+ 
+/* AGENT HEADER */
+.agent-head{display:flex;align-items:center;gap:18px;margin-bottom:20px;padding-bottom:20px;border-bottom:1px solid var(--i7)}
+.agent-head .tile{width:48px;height:56px;border:1.5px solid var(--c3);border-radius:3px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--i9)}
+.agent-head .tile .sym{font-size:20px;font-weight:500;color:var(--c3);line-height:1}
+.agent-head .tile .num{font-size:8px;color:var(--c4);letter-spacing:1px;margin-top:2px}
+.agent-head .meta .name{font-size:18px;font-weight:500;color:var(--iw);margin-bottom:4px}
+.agent-head .meta .desc{font-size:11px;color:var(--i3);letter-spacing:1px;text-transform:uppercase}
+ 
+/* SPEC GRID */
+.spec-grid{display:grid;grid-template-columns:140px 1fr;gap:0;background:var(--i9);border:1px solid var(--i7);border-radius:6px;overflow:hidden;margin-bottom:24px}
+.spec-grid .k{padding:11px 14px;background:var(--i8);font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--c3);font-weight:500;border-bottom:1px solid var(--i7);border-right:1px solid var(--i7)}
+.spec-grid .v{padding:11px 14px;font-size:12px;color:var(--i1);border-bottom:1px solid var(--i7)}
+.spec-grid .k:last-of-type,.spec-grid .v:last-child{border-bottom:none}
+ 
+/* SVG */
+.viz{margin:24px 0;background:var(--i9);border:1px solid var(--i7);border-radius:8px;padding:28px}
+.viz-cap{font-size:10px;color:var(--i3);letter-spacing:1px;text-transform:uppercase;margin-top:12px;text-align:center;font-weight:500}
+ 
+/* FLOW STEPS */
+.flow-step{display:flex;gap:16px;margin-bottom:16px;padding:16px 18px;background:var(--i9);border:1px solid var(--i7);border-left:2px solid var(--c4);border-radius:6px}
+.flow-step .n{font-family:var(--nar);font-size:22px;color:var(--c3);line-height:1;font-weight:400;min-width:28px}
+.flow-step .body{flex:1}
+.flow-step .ttl{font-size:13px;font-weight:500;color:var(--iw);margin-bottom:4px}
+.flow-step .desc{font-size:12px;color:var(--i2);line-height:1.6}
+ 
+/* PHASE TIMELINE */
+.phase{margin-bottom:18px;padding:18px 22px;background:var(--i9);border:1px solid var(--i7);border-radius:8px;position:relative}
+.phase::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--c3);border-radius:3px 0 0 3px}
+.phase .head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:8px}
+.phase .lbl{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--c3);font-weight:500}
+.phase .name{font-size:14px;color:var(--iw);font-weight:500;margin-top:2px}
+.phase .dep{font-size:10px;color:var(--i4);font-style:italic}
+.phase .desc{font-size:12px;color:var(--i2);line-height:1.6;margin-top:6px}
+ 
+/* TITLE PAGE */
+.title-pg{padding:40px 0 60px;border-bottom:1px solid var(--i7);margin-bottom:40px}
+.title-tag{font-size:10px;color:var(--c3);letter-spacing:3px;text-transform:uppercase;margin-bottom:24px;font-weight:500}
+.title-h{font-size:42px;font-weight:300;color:var(--iw);line-height:1.1;margin-bottom:14px;letter-spacing:-1px}
+.title-sub{font-family:var(--nar);font-size:20px;color:var(--i2);font-style:italic;margin-bottom:36px;font-weight:400}
+.title-meta{display:flex;gap:32px;font-size:10px;color:var(--i3);letter-spacing:1.5px;text-transform:uppercase}
+.title-meta div span{display:block;color:var(--c3);font-weight:500;margin-bottom:4px}
+.title-meta div strong{color:var(--i0);font-weight:400;font-size:11px;letter-spacing:0.5px;text-transform:none}
+ 
+/* PRINT */
+@media print{nav{display:none}main{margin-left:0;max-width:100%}body{background:#fff;color:#1a1a1a}.pg{display:block !important}}
+</style>
+</head>
+<body>
+ 
+<nav>
+<div class="lg"><div class="tl"><span>E</span></div><span class="br">ELEMENT</span></div>
+<div class="stitle">Corpus Mode</div>
+ 
+<div class="ns">Foundations</div>
+<a class="nav-link active" data-pg="overview">Overview</a>
+<a class="nav-link" data-pg="principles">Core principles</a>
+<a class="nav-link" data-pg="platform">Platform requirements</a>
+<a class="nav-link" data-pg="config">Configuration</a>
+ 
+<div class="ns">Agent design</div>
+<a class="nav-link" data-pg="agents">Per-agent overview</a>
+<a class="nav-link sub" data-pg="agents" data-agent="aca">ACA</a>
+<a class="nav-link sub" data-pg="agents" data-agent="uaa">UAA</a>
+<a class="nav-link sub" data-pg="agents" data-agent="vca">VCA</a>
+<a class="nav-link sub" data-pg="agents" data-agent="mcq">MCQ</a>
+<a class="nav-link sub" data-pg="agents" data-agent="cma">CMA</a>
+<a class="nav-link sub" data-pg="agents" data-agent="rga">RGA</a>
+ 
+<div class="ns">Integration</div>
+<a class="nav-link" data-pg="cross">Cross-cutting decisions</a>
+<a class="nav-link" data-pg="flow">End-to-end flow</a>
+ 
+<div class="ns">Implementation</div>
+<a class="nav-link" data-pg="open">Open questions</a>
+<a class="nav-link" data-pg="build">Build sequencing</a>
+</nav>
+ 
+<main>
+ 
+<!-- ============ OVERVIEW ============ -->
+<div class="pg active" id="overview">
+<div class="title-pg">
+<div class="title-tag">Architectural Design Document</div>
+<div class="title-h">Corpus-Grounded Mode</div>
+<div class="title-sub">A new assessment modality that grounds ELEMENT in user-provided documents</div>
+<div class="title-meta">
+<div><span>Document type</span><strong>Architectural specification</strong></div>
+<div><span>Status</span><strong>Locked for build</strong></div>
+<div><span>Composes with</span><strong>All eight archetypes</strong></div>
+</div>
+</div>
+ 
+<p class="lead">Corpus-Grounded Mode lets assessment creators ground assessments in their own reference materials. The five pillars still operate. The 21-level framework still operates. What changes is that specific corpus content becomes part of, or the focus of, what understanding is being assessed against.</p>
+ 
+<h2>What Corpus-Grounded Mode is</h2>
+ 
+<p>A new modality that runs on top of any of ELEMENT's eight archetypes and any certified domain assessment. It does not replace or compete with Classic Mode or AI-Collaborative Mode; it composes with them. An assessment creator produces a corpus-grounded version of any existing assessment configuration by selecting one or more documents from a personal library that the platform maintains.</p>
+ 
+<p>Documents live in a user-managed library, separate from any individual assessment. Documents are uploaded once, indexed once, and made available across all of that user's assessments. When configuring an assessment, the creator selects which documents from their library are relevant, and indicates whether the selected documents are the focus of what's being assessed or background context that informs the assessment.</p>
+ 
+<div class="grid-3">
+<div class="card">
+<div class="label">What stays the same</div>
+<h3>Five pillars</h3>
+<p>Same evaluation framework. Corpus content informs what counts as evidence within each pillar, but the pillars themselves operate as in Classic Mode.</p>
+</div>
+<div class="card">
+<div class="label">What stays the same</div>
+<h3>Schema contracts</h3>
+<p>Inter-agent JSON schemas are unchanged. Corpus content weaves into existing free-text fields. No new structural elements.</p>
+</div>
+<div class="card">
+<div class="label">What stays the same</div>
+<h3>Eight archetypes</h3>
+<p>One Corpus Mode Addendum per runtime agent works across all archetype and domain combinations. No agent rewrites required.</p>
+</div>
+</div>
+ 
+<div class="grid-3">
+<div class="card-accent">
+<div class="label">What's new</div>
+<h3>Document library</h3>
+<p>User-managed library where documents are indexed once and reused across multiple assessments.</p>
+</div>
+<div class="card-accent">
+<div class="label">What's new</div>
+<h3>Persistent corpus overview</h3>
+<p>RAG-generated overview shared by all five runtime agents and ACA throughout the assessment.</p>
+</div>
+<div class="card-accent">
+<div class="label">What's new</div>
+<h3>Per-turn retrieval</h3>
+<p>UAA, VCA, MCQ, and CMA each issue independent queries against the corpus during each turn.</p>
+</div>
+</div>
+ 
+<h2>How to navigate this document</h2>
+ 
+<p>The document is structured to be read in order or referenced by section. Foundations cover the architectural reasoning. Agent design specifies the per-agent behavior. Integration covers shared mechanics and the end-to-end flow. Implementation covers what the development team needs to know to execute. Visualizations throughout illustrate the key relationships.</p>
+</div>
+ 
+<!-- ============ PRINCIPLES ============ -->
+<div class="pg" id="principles">
+<div class="pn">Foundations · 02</div>
+<h1>Core Principles</h1>
+ 
+<div class="principle">
+<div class="num">01</div>
+<div class="body">
+<h3>Corpus as part of what's understood, not a new way of measuring</h3>
+<p>Corpus-Grounded Mode does not change what ELEMENT measures or how it measures. The five-pillar framework, the 21-level structure, and the archetype-specific evaluation logic all operate as they do in Classic Mode. Corpus content informs what counts as evidence of understanding within those existing structures. A corpus-grounded assessment of capital markets law still measures the same five pillars; the difference is that specific corpus material (a firm's internal precedent files) becomes part of the territory the candidate's understanding is being read against.</p>
+</div>
+</div>
+ 
+<div class="principle">
+<div class="num">02</div>
+<div class="body">
+<h3>Addendum, not new prompt</h3>
+<p>Each runtime agent receives a single Corpus Mode Addendum that composes with its existing prompt at build time. The composition pattern is Layer 1 (Core) plus Layer 2 (Archetype) plus Layer 3 (Domain, optional) plus Corpus Mode Addendum. One addendum per runtime agent works across all archetype and domain combinations without requiring agent-by-agent rewrites. This is a substantial efficiency: five addenda cover what would otherwise require forty-plus separate prompts.</p>
+<p>ACA is the exception. With only one instance and no archetype or domain variants, it can equivalently be extended by addendum or rewritten directly. The behavioral specification is identical either way.</p>
+</div>
+</div>
+ 
+<div class="principle">
+<div class="num">03</div>
+<div class="body">
+<h3>Schema preservation</h3>
+<p>The inter-agent JSON schemas are sacred. The schemas defined in the existing UAA, VCA, MCQ, and RGA prompts remain unchanged in Corpus-Grounded Mode. Corpus-grounded observations, evidence, and analysis are woven into the existing free-text fields. No new schema fields are added, and no existing fields are modified. This preserves the inter-agent contract across all assessment modes and all archetype and domain combinations.</p>
+</div>
+</div>
+ 
+<div class="principle">
+<div class="num">04</div>
+<div class="body">
+<h3>Assessment invisibility extends to corpus invisibility in user-facing output</h3>
+<p>In Classic Mode, the assessment machinery (agent identities, levels, phases, pillar names) is invisible to the candidate. In Corpus-Grounded Mode, this principle extends to the corpus itself in user-facing agent output. CMA and MCQ never reference the corpus directly in candidate-facing language. There is no "according to the materials," no "the document describes." Corpus content surfaces as substance: concepts, scenarios, frameworks, procedures, terminology. The corpus is the world the conversation lives in, not a text being cited.</p>
+<p>The rule applies only to user-facing output. Internal agent communications, the MCQ explanation field, and the RGA-generated report can reference the corpus directly with measured professionalism.</p>
+</div>
+</div>
+ 
+<div class="principle">
+<div class="num">05</div>
+<div class="body">
+<h3>Analytical independence preserved</h3>
+<p>In Classic Mode, UAA and VCA conduct independent analysis before consensus. This independence is preserved in Corpus-Grounded Mode through independent retrieval. UAA and VCA each issue their own queries against the corpus and form their own analytical view before consensus. The same independence applies to CMA and MCQ for their respective purposes. No agent receives another agent's retrievals.</p>
+</div>
+</div>
+ 
+<div class="principle">
+<div class="num">06</div>
+<div class="body">
+<h3>Role parameter shapes behavior within a single addendum</h3>
+<p>The corpus role (focus or background) is the central configuration parameter for corpus mode. It is determined by the creator at configuration time and read by runtime agents from the CORPUS section of the Domain Context Block. The same Corpus Mode Addendum handles both roles; the role parameter shifts agent behavior within the addendum's instructional content rather than producing separate addendum variants.</p>
+</div>
+</div>
+</div>
+ 
+<!-- ============ PLATFORM ============ -->
+<div class="pg" id="platform">
+<div class="pn">Foundations · 03</div>
+<h1>Platform Requirements</h1>
+<p class="lead">The development team is responsible for building the following platform infrastructure in addition to the agent addenda. These are prerequisites for the addendum work.</p>
+ 
+<h3>1. Document library</h3>
+<p>A user-managed document library, separate from assessment configuration. Users upload documents to their personal library independently of creating any specific assessment. The library persists across assessments, allowing users to reuse documents across multiple assessment configurations without re-uploading.</p>
+<p>The library interface should support standard document management operations (upload, view, organize, delete). Document metadata visible to the user should include at minimum: title, upload date, and a brief description or summary derived from the document's content.</p>
+ 
+<h3>2. RAG indexing pipeline</h3>
+<p>When a document is uploaded to the library, it is processed by the RAG indexing pipeline. The current pipeline (visible in the platform's RAG Knowledge Base Viewer) handles chunking and embedding. Two known issues from the current implementation should be addressed as part of bringing the corpus mode infrastructure to production quality:</p>
+<div class="card-soft">
+<p><span class="pill pill-l">Issue</span> <strong>Duplicate chunk indexing.</strong> The Knowledge Base Viewer shows duplicate indexing of identical chunks (#1 and #260, #2 and #261). Degrades retrieval quality and inflates indexing cost.</p>
+</div>
+<div class="card-soft">
+<p><span class="pill pill-l">Issue</span> <strong>Mid-word chunk boundaries.</strong> The current chunking strategy does not respect sentence or paragraph boundaries. Semantic-aware chunking will produce noticeably better retrieval quality for assessment use.</p>
+</div>
+ 
+<h3>3. Corpus overview generation</h3>
+<p>At indexing time, the RAG system generates a structured overview of each document. This overview is consumed by ACA at configuration time and by all five runtime agents as persistent context throughout the assessment.</p>
+<p>The overview should capture, at minimum: topic clusters or thematic structure, approximate scope, density distribution across topics, and apparent domain or content type. The exact format and depth are an implementation detail with one constraint: the overview must be substantial enough to inform agent behavior without consuming excessive token budget when included in five agents' contexts throughout an assessment.</p>
+<p>When multiple documents are selected for an assessment, the platform must compose per-document overviews into a coherent multi-document overview for agent consumption.</p>
+ 
+<h3>4. Retrieval interface for runtime agents</h3>
+<p>Four runtime agents (UAA, VCA, MCQ, CMA) issue per-turn queries against the corpus during assessment execution. The platform must expose a retrieval interface that:</p>
+<ul>
+<li>Accepts a natural-language query and returns relevant chunks from the documents selected for the current assessment (not the user's entire library)</li>
+<li>Supports a chunk count parameter, with a recommended starting bound of five chunks per query</li>
+<li>Returns chunks with sufficient context for the agent to evaluate their relevance (chunk text, source document identifier, position within document if useful)</li>
+<li>Operates within latency budgets compatible with assessment turn cycles</li>
+</ul>
+ 
+<h3>5. Configuration parameters in Domain Context Block</h3>
+<p>The Domain Context Block produced by ACA must support a new optional CORPUS section that contains: the list of selected document identifiers and the role parameter (focus or background). When this section is present, runtime agents activate corpus mode behavior; when absent, they operate in standard mode.</p>
+ 
+<div class="card-accent">
+<p><strong>Domain Context Block addition (corpus mode)</strong></p>
+<p style="font-family:'SF Mono','Fira Code',monospace;font-size:11px;color:var(--c3);background:var(--i950);padding:14px;border-radius:4px;margin-top:10px;line-height:1.6">CORPUS<br>Documents: [list of selected document IDs/titles]<br>Role: [Focus | Background]</p>
+</div>
+</div>
+ 
+<!-- ============ CONFIGURATION ============ -->
+<div class="pg" id="config">
+<div class="pn">Foundations · 04</div>
+<h1>Configuration</h1>
+<p class="lead">Corpus-Grounded Mode requires two configuration decisions made during the ACA conversation with the assessment creator.</p>
+ 
+<h2>The two configuration decisions</h2>
+ 
+<div class="grid-2">
+<div class="card-accent">
+<div class="label">Decision 1</div>
+<h3>Document selection</h3>
+<p>The creator selects one or more documents from their personal library that are relevant to this assessment. Selection is made by the creator from the list of available documents in their library.</p>
+</div>
+<div class="card-accent">
+<div class="label">Decision 2</div>
+<h3>Corpus role</h3>
+<p>The creator indicates whether the selected documents are the focus of what's being assessed (focus mode) or background context that informs the assessment (background mode). One role applies to the entire selection; per-document role distinction is not supported in MVP.</p>
+</div>
+</div>
+ 
+<h2>How the role parameter shifts behavior</h2>
+ 
+<p>The role parameter is the central behavioral switch in corpus mode. Every runtime agent reads it from the Domain Context Block and adjusts behavior accordingly.</p>
+ 
+<div class="viz">
+<svg viewBox="0 0 800 360" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto">
+<defs>
+<linearGradient id="focusG" x1="0%" y1="0%" x2="100%" y2="100%">
+<stop offset="0%" stop-color="#0F5C57"/>
+<stop offset="100%" stop-color="#083F3C"/>
+</linearGradient>
+<linearGradient id="bgG" x1="0%" y1="0%" x2="100%" y2="100%">
+<stop offset="0%" stop-color="#1A1A1C"/>
+<stop offset="100%" stop-color="#131315"/>
+</linearGradient>
+</defs>
+ 
+<!-- Focus column -->
+<g transform="translate(40,30)">
+<rect width="350" height="310" rx="8" fill="url(#focusG)" stroke="#1A7A74" stroke-width="1.5"/>
+<text x="20" y="32" font-family="DM Sans" font-size="9" fill="#4ECDC4" letter-spacing="2.5" font-weight="500">FOCUS MODE</text>
+<text x="20" y="58" font-family="Crimson Pro" font-size="20" fill="#E8FAF8" font-style="italic">Corpus is what's being assessed</text>
+ 
+<line x1="20" y1="80" x2="330" y2="80" stroke="#1A7A74" stroke-width="0.5"/>
+ 
+<text x="20" y="106" font-family="DM Sans" font-size="9" fill="#8AE6DA" letter-spacing="1.5">PRIMARY REFERENCE</text>
+<text x="20" y="124" font-family="DM Sans" font-size="11" fill="#E8E8EA">Corpus content takes precedence</text>
+<text x="20" y="140" font-family="DM Sans" font-size="11" fill="#E8E8EA">over industry norms</text>
+ 
+<text x="20" y="172" font-family="DM Sans" font-size="9" fill="#8AE6DA" letter-spacing="1.5">FACTUAL ACCURACY</text>
+<text x="20" y="190" font-family="DM Sans" font-size="11" fill="#E8E8EA">Means accuracy per the corpus,</text>
+<text x="20" y="206" font-family="DM Sans" font-size="11" fill="#E8E8EA">not general domain knowledge</text>
+ 
+<text x="20" y="238" font-family="DM Sans" font-size="9" fill="#8AE6DA" letter-spacing="1.5">CONFABULATION</text>
+<text x="20" y="256" font-family="DM Sans" font-size="11" fill="#E8E8EA">Weighted heavily as a calibration</text>
+<text x="20" y="272" font-family="DM Sans" font-size="11" fill="#E8E8EA">failure when detected</text>
+</g>
+ 
+<!-- Background column -->
+<g transform="translate(410,30)">
+<rect width="350" height="310" rx="8" fill="url(#bgG)" stroke="#333336" stroke-width="1.5"/>
+<text x="20" y="32" font-family="DM Sans" font-size="9" fill="#8A8A8D" letter-spacing="2.5" font-weight="500">BACKGROUND MODE</text>
+<text x="20" y="58" font-family="Crimson Pro" font-size="20" fill="#D4D4D6" font-style="italic">Corpus enriches but doesn't bound</text>
+ 
+<line x1="20" y1="80" x2="330" y2="80" stroke="#333336" stroke-width="0.5"/>
+ 
+<text x="20" y="106" font-family="DM Sans" font-size="9" fill="#666669" letter-spacing="1.5">PRIMARY REFERENCE</text>
+<text x="20" y="124" font-family="DM Sans" font-size="11" fill="#B0B0B3">General domain knowledge,</text>
+<text x="20" y="140" font-family="DM Sans" font-size="11" fill="#B0B0B3">corpus as enrichment</text>
+ 
+<text x="20" y="172" font-family="DM Sans" font-size="9" fill="#666669" letter-spacing="1.5">FACTUAL ACCURACY</text>
+<text x="20" y="190" font-family="DM Sans" font-size="11" fill="#B0B0B3">General domain accuracy;</text>
+<text x="20" y="206" font-family="DM Sans" font-size="11" fill="#B0B0B3">corpus consistent with this</text>
+ 
+<text x="20" y="238" font-family="DM Sans" font-size="9" fill="#666669" letter-spacing="1.5">CONFABULATION</text>
+<text x="20" y="256" font-family="DM Sans" font-size="11" fill="#B0B0B3">Still a calibration concern</text>
+<text x="20" y="272" font-family="DM Sans" font-size="11" fill="#B0B0B3">but less severe</text>
+</g>
+</svg>
+<div class="viz-cap">Role parameter behavioral matrix</div>
+</div>
+ 
+<h2>What flows downstream</h2>
+ 
+<p>When ACA generates the Domain Context Block, corpus mode adds a small section that runtime agents read at initialization:</p>
+ 
+<div class="card-accent">
+<p style="font-family:'SF Mono','Fira Code',monospace;font-size:11px;color:var(--c3);background:var(--i950);padding:14px;border-radius:4px;line-height:1.6;margin:0">CORPUS<br>Documents: [list of selected document IDs/titles]<br>Role: [Focus | Background]</p>
+</div>
+ 
+<p>Document IDs scope runtime agents' RAG queries to only the selected documents (rather than the user's entire library). The role parameter shifts agent behavior across all five runtime agents and informs how the report frames the assessment.</p>
+</div>
+ 
+<!-- ============ AGENTS ============ -->
+<div class="pg" id="agents">
+<div class="pn">Agent Design · 05</div>
+<h1>Per-Agent Design</h1>
+<p class="lead">Six agents are involved in Corpus-Grounded Mode. Five run during the assessment; ACA runs once at configuration time. Each agent's corpus mode behavior is specified below.</p>
+ 
+<div class="agent-nav">
+<button class="agent-tab active" data-agent="aca">ACA</button>
+<button class="agent-tab" data-agent="uaa">UAA</button>
+<button class="agent-tab" data-agent="vca">VCA</button>
+<button class="agent-tab" data-agent="mcq">MCQ</button>
+<button class="agent-tab" data-agent="cma">CMA</button>
+<button class="agent-tab" data-agent="rga">RGA</button>
+</div>
+ 
+<!-- ACA -->
+<div class="agent-pg active" id="agent-aca">
+<div class="agent-head">
+<div class="tile"><div class="sym">A</div><div class="num">01</div></div>
+<div class="meta"><div class="name">Assessment Customization Agent</div><div class="desc">Configuration time · Single instance</div></div>
+</div>
+ 
+<div class="spec-grid">
+<div class="k">RAG access</div><div class="v">Corpus survey at config time only</div>
+<div class="k">Persistent overview</div><div class="v">Yes (consumes overview to inform proposals)</div>
+<div class="k">User-facing</div><div class="v">No (talks to creator, not candidate)</div>
+<div class="k">Output schema</div><div class="v">Domain Context Block, with new optional CORPUS section</div>
+</div>
+ 
+<h3>Role in corpus mode</h3>
+<p>ACA's job extends to determining whether documents from the creator's library should be incorporated into the assessment, surfacing the selection interface, asking about role, surveying the selected documents via the RAG system, and using the survey to inform its proposals for the user-facing parameters.</p>
+ 
+<h3>Conversation flow</h3>
+<div class="flow-step">
+<div class="n">1</div>
+<div class="body">
+<div class="ttl">Standard intake</div>
+<div class="desc">ACA conducts standard intake to gather context about what the creator wants to assess.</div>
+</div>
+</div>
+<div class="flow-step">
+<div class="n">2</div>
+<div class="body">
+<div class="ttl">Library question</div>
+<div class="desc">After intake but before forming its proposal, ACA asks whether any documents from the creator's library are relevant to this assessment.</div>
+</div>
+</div>
+<div class="flow-step">
+<div class="n">3</div>
+<div class="body">
+<div class="ttl">Document selection</div>
+<div class="desc">If yes, the platform surfaces the library and the creator selects one or more documents. (If empty library, ACA acknowledges and proceeds without corpus.)</div>
+</div>
+</div>
+<div class="flow-step">
+<div class="n">4</div>
+<div class="body">
+<div class="ttl">Role question</div>
+<div class="desc">ACA asks the role question (focus vs background) in natural conversational language. One role applies to the entire selection.</div>
+</div>
+</div>
+<div class="flow-step">
+<div class="n">5</div>
+<div class="body">
+<div class="ttl">Corpus survey</div>
+<div class="desc">ACA queries the RAG system for the overview of the selected documents.</div>
+</div>
+</div>
+<div class="flow-step">
+<div class="n">6</div>
+<div class="body">
+<div class="ttl">Informed proposal</div>
+<div class="desc">ACA uses the overview to inform proposals for domain, sub-topics, and purpose. Standard proposal phase proceeds.</div>
+</div>
+</div>
+ 
+<h3>What corpus survey informs</h3>
+<ul>
+<li><strong>Sub-topics:</strong> Derived from actual topic clusters in the documents rather than generic domain decomposition. Default count of six unchanged; valid range four to nine unchanged.</li>
+<li><strong>Domain:</strong> Inference benefits from corpus content. If creator's stated domain and corpus are mismatched, ACA flags rather than silently proceeding.</li>
+<li><strong>Purpose:</strong> Corpus content informs whether a stated purpose is coherent with what the materials can actually support.</li>
+<li><strong>Archetype (internal):</strong> Informed by the cognitive operations the corpus most strongly supports.</li>
+</ul>
+ 
+<h3>Failure modes</h3>
+<ul>
+<li><strong>Empty library:</strong> ACA acknowledges and proceeds without corpus.</li>
+<li><strong>Corpus-domain mismatch:</strong> ACA flags and asks for clarification.</li>
+<li><strong>Corpus-purpose mismatch:</strong> ACA flags and asks the creator to refine either side.</li>
+<li><strong>Corpus retrieval failure:</strong> Surfaces the technical issue; does not proceed with corpus configuration.</li>
+</ul>
+</div>
+ 
+<!-- UAA -->
+<div class="agent-pg" id="agent-uaa">
+<div class="agent-head">
+<div class="tile"><div class="sym">U</div><div class="num">02</div></div>
+<div class="meta"><div class="name">Understanding Analysis Agent</div><div class="desc">Runtime · Per-archetype variants</div></div>
+</div>
+ 
+<div class="spec-grid">
+<div class="k">RAG access</div><div class="v">Yes — per-turn retrieval</div>
+<div class="k">Persistent overview</div><div class="v">Yes (in context throughout assessment)</div>
+<div class="k">Query budget</div><div class="v">2-3 queries per turn, up to 5 chunks each</div>
+<div class="k">Independence</div><div class="v">Does not see CMA's, VCA's, or MCQ's retrievals</div>
+<div class="k">Output schema</div><div class="v">Unchanged — corpus content woven into existing free-text fields</div>
+</div>
+ 
+<h3>The framing shift</h3>
+<p>UAA's core job is unchanged: read the architecture of understanding beneath candidate responses. What changes is that corpus content informs what evidence of understanding looks like in this domain. The corpus shapes what counts as evidence within the existing five-pillar evaluation framework. UAA isn't suddenly doing fact-checking against the corpus; it's reading patterns of understanding, with the corpus informing what those patterns should look like.</p>
+ 
+<h3>Per-turn behavior</h3>
+<p>UAA evaluates the candidate's most recent response. It formulates two to three queries to the RAG system based on the candidate's response and the question that elicited it. Each query returns up to five chunks. UAA reads the returned chunks and uses them to inform its analysis. Standard pillar-by-pillar evaluation proceeds. Standard consensus building with VCA proceeds.</p>
+ 
+<h3>Two distinctive analytical signals</h3>
+<div class="card-accent">
+<h3>Confabulation detection</h3>
+<p>The candidate confidently asserts that something is in the corpus that isn't. Treated as a high-severity meta-cognitive failure. Distinguished from carelessness ("I think it said X") which is minor. Confidence-error ("the document clearly states X" when wrong) is significant.</p>
+</div>
+<div class="card-accent">
+<h3>Source-awareness calibration</h3>
+<p>The candidate's ability to bound claims to what they know from the corpus versus what they're inferring is the cleanest meta-cognitive signal a bounded corpus enables. Feeds into <code>pillar_evidence.meta_cognitive</code>.</p>
+</div>
+ 
+<h3>Per-pillar logic in corpus mode</h3>
+<table>
+<tr><th>Pillar</th><th>Corpus dimension</th></tr>
+<tr><td>Declarative</td><td>How candidate's organization of facts relates to corpus structure</td></tr>
+<tr><td>Procedural</td><td>Whether procedures applied match those specified in corpus (focus) or are domain-appropriate with corpus as one source (background)</td></tr>
+<tr><td>Conditional</td><td>Knowing when corpus content applies — itself a sophisticated form of conditional understanding</td></tr>
+<tr><td>Generative</td><td>Extension grounded in corpus understanding (not pure invention disconnected from material)</td></tr>
+<tr><td>Meta-cognitive</td><td>Source-awareness calibration; confabulation detection — the cleanest signal corpus mode enables</td></tr>
+</table>
+ 
+<h3>Where corpus content lands in output</h3>
+<ul>
+<li>Calibration signals from corpus engagement → <code>pillar_evidence.meta_cognitive</code></li>
+<li>Confabulation detection → <code>pillar_evidence.meta_cognitive</code> and <code>evidence</code></li>
+<li>Corpus-grounded conceptual observations → <code>conceptual_evidence</code></li>
+<li>Per-pillar corpus-informed observations → relevant <code>pillar_evidence</code> strings</li>
+</ul>
+</div>
+ 
+<!-- VCA -->
+<div class="agent-pg" id="agent-vca">
+<div class="agent-head">
+<div class="tile"><div class="sym">V</div><div class="num">03</div></div>
+<div class="meta"><div class="name">Validation & Consistency Agent</div><div class="desc">Runtime · Per-archetype variants</div></div>
+</div>
+ 
+<div class="spec-grid">
+<div class="k">RAG access</div><div class="v">Yes — identical mechanics to UAA</div>
+<div class="k">Persistent overview</div><div class="v">Yes (in context throughout assessment)</div>
+<div class="k">Query budget</div><div class="v">2-3 queries per turn, up to 5 chunks each</div>
+<div class="k">Independence</div><div class="v">Does not see UAA's, CMA's, or MCQ's retrievals</div>
+<div class="k">Output schema</div><div class="v">Unchanged — corpus content woven into existing free-text fields</div>
+</div>
+ 
+<h3>Identical mechanics, role-specific applications</h3>
+<p>VCA's RAG integration mechanics are identical to UAA's. What differs is what VCA does with retrieved content. VCA's existing role of skeptical interrogation, consistency validation, gaming detection, and evidence rigor continues. The corpus provides additional verification surfaces.</p>
+ 
+<h3>Four corpus-mode applications</h3>
+<div class="card">
+<h3>1. Validating UAA's corpus-grounded claims</h3>
+<p>When UAA flags confabulation or corpus-contradicting claims, VCA verifies independently. UAA might call something confabulation that's actually supported elsewhere in the corpus; VCA's independent retrieval catches this.</p>
+</div>
+<div class="card">
+<h3>2. Surfacing corpus signals UAA missed</h3>
+<p>The candidate may have engaged with corpus content that UAA didn't connect to corpus material. VCA's independent perspective catches this and brings it into the consensus exchange.</p>
+</div>
+<div class="card">
+<h3>3. New gaming pattern: citation-as-performance</h3>
+<p>Candidates who confidently cite corpus to project authority without genuine engagement. VCA watches for this and surfaces it as a gaming indicator. <span class="pill pill-a">New pattern</span></p>
+</div>
+<div class="card">
+<h3>4. Internal consistency of UAA's corpus calls</h3>
+<p>VCA checks that UAA's corpus-grounding calls are internally consistent across the assessment. UAA cannot call something extension of corpus in one turn and confabulation in another without principled basis.</p>
+</div>
+ 
+<h3>Consensus building in corpus mode</h3>
+<p>The standard consensus protocol applies. Disagreements may now turn on corpus-specific points (was a claim confabulation or legitimate extension, was a procedure corpus-prescribed or general practice, did the candidate genuinely engage with corpus content or perform engagement). These are resolved through evidence exchange — including corpus chunks each agent retrieved — using the same protocol that resolves any disagreement today.</p>
+</div>
+ 
+<!-- MCQ -->
+<div class="agent-pg" id="agent-mcq">
+<div class="agent-head">
+<div class="tile"><div class="sym">M</div><div class="num">04</div></div>
+<div class="meta"><div class="name">Multiple Choice Question Agent</div><div class="desc">Runtime · Per-archetype variants</div></div>
+</div>
+ 
+<div class="spec-grid">
+<div class="k">RAG access</div><div class="v">Yes — identical mechanics to UAA/VCA</div>
+<div class="k">Persistent overview</div><div class="v">Yes (in context throughout assessment)</div>
+<div class="k">Query budget</div><div class="v">2-3 queries per turn, up to 5 chunks each</div>
+<div class="k">User-facing constraint</div><div class="v">Stems and options never directly cite corpus</div>
+<div class="k">Output schema</div><div class="v">Unchanged</div>
+</div>
+ 
+<h3>The cleanest agent integration</h3>
+<p>MCQ is the cleanest agent integration in corpus mode. The corpus provides direct source material for MCQ generation: stems can be drawn from corpus content, distractors gain new sources of variety, and factual accuracy gains a clearer ground truth in focus mode.</p>
+ 
+<h3>Three corpus-mode distractor patterns</h3>
+<p>The existing six-type distractor taxonomy (misconception, partial-understanding, adjacent-concept, surface-plausible, over-simplification, sophistication trap) continues to apply. Corpus mode enables three particularly powerful applications:</p>
+ 
+<div class="grid-3">
+<div class="card-accent">
+<div class="label">Pattern 1</div>
+<h3>Adjacent-corpus</h3>
+<p>Related but distinct concepts within the corpus. Candidate must distinguish between things they've actually read in the same documents.</p>
+</div>
+<div class="card-accent">
+<div class="label">Pattern 2</div>
+<h3>Modified-corpus</h3>
+<p>Take corpus content and alter a key element. Tests precise reading versus general impression.</p>
+</div>
+<div class="card-accent">
+<div class="label">Pattern 3</div>
+<h3>Plausible-but-absent</h3>
+<p>Domain-plausible content that isn't in the corpus. Tests fidelity to corpus, connects to confabulation detection.</p>
+</div>
+</div>
+ 
+<h3>Coverage strategy extends to corpus regions</h3>
+<p>Existing strategy targets uncovered sub-topics and pillars. In corpus mode, MCQ also targets uncovered corpus regions. The persistent overview shows MCQ which areas of the corpus the conversation has touched.</p>
+ 
+<h3>Factual accuracy in focus mode</h3>
+<p>The existing factual accuracy quality check evaluates correct answers against corpus content, not against general domain knowledge. A question that's accurate per general domain knowledge but inaccurate per the corpus is wrong in focus mode.</p>
+ 
+<h3>Critical user-facing constraint</h3>
+<div class="card-accent">
+<p><strong>MCQ user-facing output (question stems and option text) never directly references the corpus as a source.</strong> No "according to the materials" stems. Corpus content is embedded as scenario, concept, or terminology, never as cited source. The MCQ <code>explanation</code> field, which is internal and never shown to candidates, can reference corpus directly to support downstream agent analysis.</p>
+</div>
+</div>
+ 
+<!-- CMA -->
+<div class="agent-pg" id="agent-cma">
+<div class="agent-head">
+<div class="tile"><div class="sym">C</div><div class="num">05</div></div>
+<div class="meta"><div class="name">Conversation Management Agent</div><div class="desc">Runtime · User-facing</div></div>
+</div>
+ 
+<div class="spec-grid">
+<div class="k">RAG access</div><div class="v">Yes — identical mechanics to other runtime agents</div>
+<div class="k">Persistent overview</div><div class="v">Yes (in context throughout assessment)</div>
+<div class="k">Query budget</div><div class="v">2-3 queries per turn, up to 5 chunks each</div>
+<div class="k">User-facing constraint</div><div class="v">Questions never directly cite corpus — implicit grounding only</div>
+<div class="k">Output</div><div class="v">Plain text question, structurally unchanged</div>
+</div>
+ 
+<h3>The dominant constraint</h3>
+<p>CMA is the only user-facing agent. Assessment Invisibility is the dominant constraint on CMA's corpus mode behavior. The user knows materials are involved in the assessment (they or the creator added them). What would break invisibility is making questions feel like comprehension tests on the documents.</p>
+ 
+<h3>Single grounding pattern: implicit only</h3>
+<p>CMA never directly references the corpus in user-facing language. Corpus content surfaces as substance: scenarios, concepts, frameworks, procedures, terminology. The corpus is the world the conversation lives in.</p>
+ 
+<div class="grid-2">
+<div class="card" style="border-left:2px solid var(--limit)">
+<div class="label" style="color:var(--limit)">AVOID</div>
+<p style="margin-top:6px;font-style:italic;color:var(--i2)">"Based on the document, what does it say about X?"</p>
+<p style="margin-top:6px;font-style:italic;color:var(--i2)">"According to the materials, how is Y defined?"</p>
+<p class="note" style="margin-top:10px">Reads as a comprehension quiz</p>
+</div>
+<div class="card" style="border-left:2px solid var(--c3)">
+<div class="label" style="color:var(--c3)">USE</div>
+<p style="margin-top:6px;font-style:italic;color:var(--i0)">"How would you describe X?"</p>
+<p style="margin-top:6px;font-style:italic;color:var(--i0)">"When [scenario from corpus], how would you approach this?"</p>
+<p class="note" style="margin-top:10px">Reads as natural conversation</p>
+</div>
+</div>
+ 
+<h3>If the candidate references the materials directly</h3>
+<p>If the candidate references the materials directly in their response, CMA engages naturally with the substance the candidate raised without echoing the corpus framing. The candidate raised it; CMA does not reinforce it.</p>
+ 
+<h3>Three-phase flow adaptation</h3>
+<table>
+<tr><th>Phase</th><th>Corpus engagement</th></tr>
+<tr><td>Calibration</td><td>Open questions in corpus area. Doesn't need deep corpus grounding yet; establishes general level.</td></tr>
+<tr><td>Exploration</td><td>Corpus content does the heavy lifting. Questions are corpus-grounded, building complexity while ensuring coverage of corpus regions.</td></tr>
+<tr><td>Ceiling Confirmation</td><td>May use scenarios deliberately outside corpus content to probe generative reasoning grounded in corpus understanding.</td></tr>
+</table>
+ 
+<h3>Coverage strategy extends</h3>
+<p>Existing CMA coverage tracks sub-topics. In corpus mode, this extends to corpus regions. CMA's persistent overview shows which areas of the corpus have been engaged with versus untouched. Coverage planning incorporates both dimensions.</p>
+ 
+<h3>Adapting to corpus-specific user patterns</h3>
+<div class="card">
+<h3>Corpus-avoidant candidates</h3>
+<p>Consistently answer from general knowledge, avoiding corpus-specific content. CMA grounds questions more explicitly in corpus material to force engagement.</p>
+</div>
+<div class="card">
+<h3>Performative-citation candidates</h3>
+<p>Cite corpus extensively without genuine depth. CMA probes deeper into specific corpus content to expose surface engagement.</p>
+</div>
+<p class="note">CMA adapts question design to surface evidence either way; CMA does not itself evaluate these patterns (that's UAA and VCA's job).</p>
+</div>
+ 
+<!-- RGA -->
+<div class="agent-pg" id="agent-rga">
+<div class="agent-head">
+<div class="tile"><div class="sym">R</div><div class="num">06</div></div>
+<div class="meta"><div class="name">Report Generation Agent</div><div class="desc">Runtime · After assessment completes</div></div>
+</div>
+ 
+<div class="spec-grid">
+<div class="k">RAG access</div><div class="v">No — synthesizes from upstream output and transcript</div>
+<div class="k">Persistent overview</div><div class="v">Yes (provides synthesis context)</div>
+<div class="k">Direct corpus reference</div><div class="v">Acceptable in report (measured) — unlike CMA/MCQ output</div>
+<div class="k">Output schema</div><div class="v">Unchanged — dual-layer structure preserved</div>
+</div>
+ 
+<h3>The lightest addendum</h3>
+<p>RGA's corpus mode behavior differs from the other runtime agents in two important ways. First, RGA does not have RAG access for per-turn or on-demand retrieval. Second, RGA's behavior shifts are entirely about narrative framing, not new mechanics. The synthesis work is downstream of the corpus-grounded analytical work that UAA and VCA have already encoded into the JSON schema they produce.</p>
+ 
+<h3>Why no RAG access</h3>
+<p>Everything corpus-relevant has already been encoded by UAA and VCA into existing free-text fields. RGA's job is to translate that analysis into a polished report. The corpus itself doesn't need to be re-consulted. The persistent overview gives RGA independent ground for narrative synthesis (rather than full dependence on upstream characterizations) without the cost and latency of additional retrieval.</p>
+ 
+<h3>Where corpus engagement surfaces in the report</h3>
+<table>
+<tr><th>Section</th><th>Corpus dimension</th></tr>
+<tr><td>Executive Summary</td><td>Brief reflection that the assessment was conducted with reference materials, where this contextualizes performance</td></tr>
+<tr><td>Strengths</td><td>Corpus-specific strengths: accurate engagement, sophisticated application, appropriate extension</td></tr>
+<tr><td>Considerations</td><td>Confabulation patterns, gaps in engagement, over-reliance on general knowledge when corpus would have been more accurate</td></tr>
+<tr><td>Pillar narratives</td><td>Self-Awareness particularly benefits from the corpus-bounded calibration signal</td></tr>
+<tr><td>Confidence Factors</td><td>Bounded corpus often gives clearer ground truth (positive); thin coverage or candidate avoidance can decrease confidence</td></tr>
+</table>
+ 
+<h3>No new structural sections</h3>
+<p>Corpus engagement is woven through existing report sections. No dedicated "Reference Material Engagement" section is added. The corpus is part of the assessment, not a separate dimension to be reported on. This preserves the report's structure and reads more naturally.</p>
+ 
+<h3>Direct corpus reference in the report</h3>
+<p>Unlike CMA and MCQ user-facing output, the report is a written artifact for the assessment creator. Direct reference to corpus content is acceptable and sometimes appropriate, but should be measured.</p>
+ 
+<div class="grid-2">
+<div class="card-soft">
+<div class="label" style="color:var(--c3)">ACCEPTABLE</div>
+<p style="margin-top:8px;font-style:italic;color:var(--i1)">"Engaged thoughtfully with the reference materials"</p>
+<p style="margin-top:6px;font-style:italic;color:var(--i1)">"Demonstrated nuanced understanding of [corpus-specific framework]"</p>
+</div>
+<div class="card-soft">
+<div class="label" style="color:var(--limit)">AVOID</div>
+<p style="margin-top:8px;font-style:italic;color:var(--i1)">"On page 14 of Document A..."</p>
+<p style="margin-top:6px;font-style:italic;color:var(--i1)">Reads as legal brief rather than assessment report</p>
+</div>
+</div>
+ 
+<h3>Role parameter shifts narrative emphasis</h3>
+<p>In <strong>focus mode</strong>, corpus engagement is a primary dimension. It reflects prominently in the executive summary, multiple strengths and considerations may reference corpus engagement, and pillar narratives lean into corpus-specific observations.</p>
+<p>In <strong>background mode</strong>, corpus is one dimension among others. It surfaces where relevant but does not dominate the narrative.</p>
+</div>
+ 
+</div>
+ 
+<!-- ============ CROSS-CUTTING ============ -->
+<div class="pg" id="cross">
+<div class="pn">Integration · 06</div>
+<h1>Cross-Cutting Decisions</h1>
+<p class="lead">Decisions that apply across multiple agents are consolidated here. Each one was locked through deliberate design conversation.</p>
+ 
+<h2>Agent capability matrix</h2>
+ 
+<table>
+<tr>
+<th>Agent</th>
+<th>Persistent overview</th>
+<th>Per-turn retrieval</th>
+<th>RAG access</th>
+<th>User-facing</th>
+</tr>
+<tr>
+<td><strong>ACA</strong></td>
+<td><span class="pill pill-c">Config-time only</span></td>
+<td>—</td>
+<td><span class="pill pill-c">Survey at config</span></td>
+<td>To creator only</td>
+</tr>
+<tr>
+<td><strong>UAA</strong></td>
+<td><span class="pill pill-c">Yes</span></td>
+<td><span class="pill pill-c">2-3 / ≤5 chunks</span></td>
+<td><span class="pill pill-c">Yes</span></td>
+<td><span class="pill pill-n">No</span></td>
+</tr>
+<tr>
+<td><strong>VCA</strong></td>
+<td><span class="pill pill-c">Yes</span></td>
+<td><span class="pill pill-c">2-3 / ≤5 chunks</span></td>
+<td><span class="pill pill-c">Yes</span></td>
+<td><span class="pill pill-n">No</span></td>
+</tr>
+<tr>
+<td><strong>MCQ</strong></td>
+<td><span class="pill pill-c">Yes</span></td>
+<td><span class="pill pill-c">2-3 / ≤5 chunks</span></td>
+<td><span class="pill pill-c">Yes</span></td>
+<td><span class="pill pill-a">Stems/options</span></td>
+</tr>
+<tr>
+<td><strong>CMA</strong></td>
+<td><span class="pill pill-c">Yes</span></td>
+<td><span class="pill pill-c">2-3 / ≤5 chunks</span></td>
+<td><span class="pill pill-c">Yes</span></td>
+<td><span class="pill pill-a">Conversation</span></td>
+</tr>
+<tr>
+<td><strong>RGA</strong></td>
+<td><span class="pill pill-c">Yes</span></td>
+<td><span class="pill pill-n">No</span></td>
+<td><span class="pill pill-n">No</span></td>
+<td>To creator only</td>
+</tr>
+</table>
+ 
+<h2>Where corpus may be cited directly</h2>
+ 
+<div class="viz">
+<svg viewBox="0 0 800 280" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto">
+<!-- Forbidden column -->
+<g transform="translate(40,30)">
+<rect width="350" height="220" rx="6" fill="#1A0F0F" stroke="#E07B7B" stroke-width="1" stroke-opacity="0.3"/>
+<text x="20" y="32" font-family="DM Sans" font-size="9" fill="#E07B7B" letter-spacing="2.5" font-weight="500">NEVER CITE DIRECTLY</text>
+<text x="20" y="58" font-family="Crimson Pro" font-size="16" fill="#E8E8EA" font-style="italic">User-facing output</text>
+ 
+<g transform="translate(20,82)">
+<circle cx="6" cy="6" r="3" fill="#E07B7B"/>
+<text x="20" y="10" font-family="DM Sans" font-size="11" fill="#D4D4D6">CMA conversation questions</text>
+</g>
+<g transform="translate(20,108)">
+<circle cx="6" cy="6" r="3" fill="#E07B7B"/>
+<text x="20" y="10" font-family="DM Sans" font-size="11" fill="#D4D4D6">MCQ question stems</text>
+</g>
+<g transform="translate(20,134)">
+<circle cx="6" cy="6" r="3" fill="#E07B7B"/>
+<text x="20" y="10" font-family="DM Sans" font-size="11" fill="#D4D4D6">MCQ option text</text>
+</g>
+ 
+<text x="20" y="180" font-family="Crimson Pro" font-size="11" font-style="italic" fill="#8A8A8D">Corpus surfaces as substance only.</text>
+<text x="20" y="196" font-family="Crimson Pro" font-size="11" font-style="italic" fill="#8A8A8D">Concepts, scenarios, terminology.</text>
+</g>
+ 
+<!-- Permitted column -->
+<g transform="translate(410,30)">
+<rect width="350" height="220" rx="6" fill="#0A1F1D" stroke="#4ECDC4" stroke-width="1" stroke-opacity="0.4"/>
+<text x="20" y="32" font-family="DM Sans" font-size="9" fill="#4ECDC4" letter-spacing="2.5" font-weight="500">DIRECT CITATION OK</text>
+<text x="20" y="58" font-family="Crimson Pro" font-size="16" fill="#E8FAF8" font-style="italic">Internal &amp; report channels</text>
+ 
+<g transform="translate(20,82)">
+<circle cx="6" cy="6" r="3" fill="#4ECDC4"/>
+<text x="20" y="10" font-family="DM Sans" font-size="11" fill="#D4D4D6">UAA / VCA internal analysis</text>
+</g>
+<g transform="translate(20,108)">
+<circle cx="6" cy="6" r="3" fill="#4ECDC4"/>
+<text x="20" y="10" font-family="DM Sans" font-size="11" fill="#D4D4D6">MCQ explanation field (not user-shown)</text>
+</g>
+<g transform="translate(20,134)">
+<circle cx="6" cy="6" r="3" fill="#4ECDC4"/>
+<text x="20" y="10" font-family="DM Sans" font-size="11" fill="#D4D4D6">RGA report (measured)</text>
+</g>
+ 
+<text x="20" y="180" font-family="Crimson Pro" font-size="11" font-style="italic" fill="#8A8A8D">Reader knows the materials.</text>
+<text x="20" y="196" font-family="Crimson Pro" font-size="11" font-style="italic" fill="#8A8A8D">Reference where it serves clarity.</text>
+</g>
+</svg>
+<div class="viz-cap">Corpus reference rules across output channels</div>
+</div>
+ 
+<h2>Persistent corpus overview</h2>
+<p>All five runtime agents (UAA, VCA, MCQ, CMA, RGA) receive the persistent corpus overview at the start of the assessment. The overview remains in each agent's context throughout. The same overview content goes to all agents; each agent uses it according to its own role.</p>
+ 
+<h2>Per-turn retrieval mechanics</h2>
+<p>Four runtime agents (UAA, VCA, MCQ, CMA) issue per-turn queries against the corpus. Standardized parameters across these agents:</p>
+<div class="card-soft">
+<ul style="margin:0">
+<li><strong>Query budget:</strong> 2-3 queries per turn</li>
+<li><strong>Chunk budget:</strong> Up to 5 chunks per query</li>
+<li><strong>Retrieval scope:</strong> Bounded to documents selected for this assessment (not the user's entire library)</li>
+<li><strong>Independence:</strong> Each agent retrieves independently; no agent receives another agent's retrievals</li>
+</ul>
+</div>
+<p class="note">These parameters are starting recommendations and may be tuned based on production observations. The principle of independent retrieval is architectural and should be preserved.</p>
+ 
+<h2>Schema preservation</h2>
+<p>All existing inter-agent JSON schemas are unchanged in Corpus-Grounded Mode. Corpus-grounded content is woven into existing free-text fields. No new schema fields are added, and no existing fields are modified. The schemas remain byte-for-byte identical across modes and across archetype and domain combinations.</p>
+ 
+<h2>Empty retrieval handling</h2>
+<p>When a query returns no relevant content, agent behavior depends on role:</p>
+<p><strong>Focus mode:</strong> An empty retrieval typically means the candidate's response addresses something not in the corpus. Agents handle this case explicitly. UAA evaluates whether the response represents appropriate extension or off-topic drift. CMA pivots to a topic with corpus support or generates a question that probes the gap. MCQ either picks a different sub-topic or generates from what corpus support exists.</p>
+<p><strong>Background mode:</strong> Agents fall back to general domain reasoning more readily.</p>
+ 
+<h2>Corpus versus general knowledge tension</h2>
+<p>In <strong>focus mode</strong>, when corpus content and general domain knowledge conflict, corpus is the reference. A candidate whose response is accurate by industry norm but contradicts the corpus is "wrong" relative to the corpus. UAA flags the tension as meta-cognitive evidence: did the candidate recognize the divergence?</p>
+<p>In <strong>background mode</strong>, this tension is handled with more nuance. Corpus-specific framing is one valid frame; general domain reasoning is another.</p>
+</div>
+ 
+<!-- ============ FLOW ============ -->
+<div class="pg" id="flow">
+<div class="pn">Integration · 07</div>
+<h1>End-to-End Flow</h1>
+<p class="lead">Three connected sub-flows compose the corpus mode lifecycle: library management (independent of any assessment), configuration (the ACA conversation), and the runtime cycle (per-turn assessment execution).</p>
+ 
+<div class="viz">
+<svg viewBox="0 0 800 580" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto">
+<defs>
+<linearGradient id="flow1" x1="0%" y1="0%" x2="100%" y2="0%">
+<stop offset="0%" stop-color="#1A1A1C"/>
+<stop offset="100%" stop-color="#131315"/>
+</linearGradient>
+</defs>
+ 
+<!-- LIBRARY -->
+<g transform="translate(20,20)">
+<text x="0" y="14" font-family="DM Sans" font-size="9" fill="#4ECDC4" letter-spacing="2.5" font-weight="500">PHASE 1 · INDEPENDENT</text>
+<text x="0" y="32" font-family="Crimson Pro" font-size="18" fill="#E8E8EA" font-style="italic">Library management</text>
+ 
+<g transform="translate(0,50)">
+<rect width="170" height="50" rx="4" fill="url(#flow1)" stroke="#222224" stroke-width="1"/>
+<text x="14" y="22" font-family="DM Sans" font-size="11" fill="#E8E8EA" font-weight="500">Upload document</text>
+<text x="14" y="38" font-family="DM Sans" font-size="9" fill="#666669">User adds to library</text>
+</g>
+ 
+<path d="M 175 75 L 200 75" stroke="#36AFA7" stroke-width="1.5" fill="none"/>
+<path d="M 195 71 L 200 75 L 195 79" stroke="#36AFA7" stroke-width="1.5" fill="none"/>
+ 
+<g transform="translate(205,50)">
+<rect width="170" height="50" rx="4" fill="url(#flow1)" stroke="#222224" stroke-width="1"/>
+<text x="14" y="22" font-family="DM Sans" font-size="11" fill="#E8E8EA" font-weight="500">RAG indexing</text>
+<text x="14" y="38" font-family="DM Sans" font-size="9" fill="#666669">Chunking + embedding</text>
+</g>
+ 
+<path d="M 380 75 L 405 75" stroke="#36AFA7" stroke-width="1.5" fill="none"/>
+<path d="M 400 71 L 405 75 L 400 79" stroke="#36AFA7" stroke-width="1.5" fill="none"/>
+ 
+<g transform="translate(410,50)">
+<rect width="170" height="50" rx="4" fill="url(#flow1)" stroke="#4ECDC4" stroke-width="1"/>
+<text x="14" y="22" font-family="DM Sans" font-size="11" fill="#E8FAF8" font-weight="500">Overview generation</text>
+<text x="14" y="38" font-family="DM Sans" font-size="9" fill="#8AE6DA">Persistent metadata</text>
+</g>
+ 
+<path d="M 585 75 L 610 75" stroke="#36AFA7" stroke-width="1.5" fill="none"/>
+<path d="M 605 71 L 610 75 L 605 79" stroke="#36AFA7" stroke-width="1.5" fill="none"/>
+ 
+<g transform="translate(615,50)">
+<rect width="155" height="50" rx="4" fill="#083F3C" stroke="#1A7A74" stroke-width="1"/>
+<text x="14" y="22" font-family="DM Sans" font-size="11" fill="#E8FAF8" font-weight="500">Library</text>
+<text x="14" y="38" font-family="DM Sans" font-size="9" fill="#8AE6DA">Available across assessments</text>
+</g>
+</g>
+ 
+<line x1="20" y1="140" x2="780" y2="140" stroke="#222224" stroke-width="1" stroke-dasharray="2,4"/>
+ 
+<!-- CONFIG -->
+<g transform="translate(20,160)">
+<text x="0" y="14" font-family="DM Sans" font-size="9" fill="#4ECDC4" letter-spacing="2.5" font-weight="500">PHASE 2 · CONFIGURATION</text>
+<text x="0" y="32" font-family="Crimson Pro" font-size="18" fill="#E8E8EA" font-style="italic">ACA conversation with creator</text>
+ 
+<g transform="translate(0,50)">
+<rect width="120" height="60" rx="4" fill="url(#flow1)" stroke="#222224" stroke-width="1"/>
+<text x="60" y="22" text-anchor="middle" font-family="DM Sans" font-size="10" fill="#E8E8EA" font-weight="500">Standard intake</text>
+<text x="60" y="38" text-anchor="middle" font-family="DM Sans" font-size="8" fill="#666669">What to assess?</text>
+</g>
+ 
+<path d="M 125 80 L 145 80" stroke="#36AFA7" stroke-width="1.2"/>
+<path d="M 140 76 L 145 80 L 140 84" stroke="#36AFA7" stroke-width="1.2"/>
+ 
+<g transform="translate(150,50)">
+<rect width="120" height="60" rx="4" fill="url(#flow1)" stroke="#222224" stroke-width="1"/>
+<text x="60" y="22" text-anchor="middle" font-family="DM Sans" font-size="10" fill="#E8E8EA" font-weight="500">Library question</text>
+<text x="60" y="38" text-anchor="middle" font-family="DM Sans" font-size="8" fill="#666669">Documents relevant?</text>
+</g>
+ 
+<path d="M 275 80 L 295 80" stroke="#36AFA7" stroke-width="1.2"/>
+<path d="M 290 76 L 295 80 L 290 84" stroke="#36AFA7" stroke-width="1.2"/>
+ 
+<g transform="translate(300,50)">
+<rect width="120" height="60" rx="4" fill="url(#flow1)" stroke="#222224" stroke-width="1"/>
+<text x="60" y="22" text-anchor="middle" font-family="DM Sans" font-size="10" fill="#E8E8EA" font-weight="500">Selection</text>
+<text x="60" y="38" text-anchor="middle" font-family="DM Sans" font-size="8" fill="#666669">Pick documents</text>
+</g>
+ 
+<path d="M 425 80 L 445 80" stroke="#36AFA7" stroke-width="1.2"/>
+<path d="M 440 76 L 445 80 L 440 84" stroke="#36AFA7" stroke-width="1.2"/>
+ 
+<g transform="translate(450,50)">
+<rect width="120" height="60" rx="4" fill="url(#flow1)" stroke="#222224" stroke-width="1"/>
+<text x="60" y="22" text-anchor="middle" font-family="DM Sans" font-size="10" fill="#E8E8EA" font-weight="500">Role question</text>
+<text x="60" y="38" text-anchor="middle" font-family="DM Sans" font-size="8" fill="#666669">Focus or background?</text>
+</g>
+ 
+<path d="M 575 80 L 595 80" stroke="#36AFA7" stroke-width="1.2"/>
+<path d="M 590 76 L 595 80 L 590 84" stroke="#36AFA7" stroke-width="1.2"/>
+ 
+<g transform="translate(600,50)">
+<rect width="170" height="60" rx="4" fill="#083F3C" stroke="#1A7A74" stroke-width="1"/>
+<text x="85" y="22" text-anchor="middle" font-family="DM Sans" font-size="10" fill="#E8FAF8" font-weight="500">Domain Context Block</text>
+<text x="85" y="38" text-anchor="middle" font-family="DM Sans" font-size="8" fill="#8AE6DA">+ CORPUS section</text>
+</g>
+</g>
+ 
+<line x1="20" y1="290" x2="780" y2="290" stroke="#222224" stroke-width="1" stroke-dasharray="2,4"/>
+ 
+<!-- RUNTIME -->
+<g transform="translate(20,310)">
+<text x="0" y="14" font-family="DM Sans" font-size="9" fill="#4ECDC4" letter-spacing="2.5" font-weight="500">PHASE 3 · RUNTIME (PER-TURN CYCLE)</text>
+<text x="0" y="32" font-family="Crimson Pro" font-size="18" fill="#E8E8EA" font-style="italic">Assessment execution</text>
+ 
+<!-- Candidate response -->
+<g transform="translate(0,50)">
+<rect width="150" height="50" rx="4" fill="url(#flow1)" stroke="#E8B86D" stroke-width="1"/>
+<text x="14" y="22" font-family="DM Sans" font-size="10" fill="#E8B86D" font-weight="500">Candidate responds</text>
+<text x="14" y="38" font-family="DM Sans" font-size="8" fill="#666669">User-facing turn</text>
+</g>
+ 
+<path d="M 155 75 L 180 75" stroke="#36AFA7" stroke-width="1.2"/>
+<path d="M 175 71 L 180 75 L 175 79" stroke="#36AFA7" stroke-width="1.2"/>
+ 
+<!-- Fact checker -->
+<g transform="translate(185,50)">
+<rect width="120" height="50" rx="4" fill="url(#flow1)" stroke="#222224" stroke-width="1"/>
+<text x="14" y="22" font-family="DM Sans" font-size="10" fill="#E8E8EA" font-weight="500">Fact Checker</text>
+<text x="14" y="38" font-family="DM Sans" font-size="8" fill="#666669">Corpus-aware (focus)</text>
+</g>
+ 
+<!-- Parallel agents -->
+<path d="M 245 105 L 245 130" stroke="#36AFA7" stroke-width="1.2"/>
+<path d="M 90 130 L 410 130" stroke="#36AFA7" stroke-width="1.2"/>
+<path d="M 90 130 L 90 145" stroke="#36AFA7" stroke-width="1.2"/>
+<path d="M 245 130 L 245 145" stroke="#36AFA7" stroke-width="1.2"/>
+<path d="M 410 130 L 410 145" stroke="#36AFA7" stroke-width="1.2"/>
+<path d="M 86 141 L 90 145 L 94 141" stroke="#36AFA7" stroke-width="1.2"/>
+<path d="M 241 141 L 245 145 L 249 141" stroke="#36AFA7" stroke-width="1.2"/>
+<path d="M 406 141 L 410 145 L 414 141" stroke="#36AFA7" stroke-width="1.2"/>
+ 
+<g transform="translate(20,150)">
+<rect width="140" height="60" rx="4" fill="url(#flow1)" stroke="#4ECDC4" stroke-width="1"/>
+<text x="14" y="22" font-family="DM Sans" font-size="10" fill="#4ECDC4" font-weight="500">UAA</text>
+<text x="14" y="38" font-family="DM Sans" font-size="8" fill="#8AE6DA">Independent retrieval</text>
+<text x="14" y="50" font-family="DM Sans" font-size="8" fill="#8AE6DA">Pillar analysis</text>
+</g>
+ 
+<g transform="translate(175,150)">
+<rect width="140" height="60" rx="4" fill="url(#flow1)" stroke="#4ECDC4" stroke-width="1"/>
+<text x="14" y="22" font-family="DM Sans" font-size="10" fill="#4ECDC4" font-weight="500">VCA</text>
+<text x="14" y="38" font-family="DM Sans" font-size="8" fill="#8AE6DA">Independent retrieval</text>
+<text x="14" y="50" font-family="DM Sans" font-size="8" fill="#8AE6DA">Validation</text>
+</g>
+ 
+<g transform="translate(340,150)">
+<rect width="140" height="60" rx="4" fill="url(#flow1)" stroke="#4ECDC4" stroke-width="1"/>
+<text x="14" y="22" font-family="DM Sans" font-size="10" fill="#4ECDC4" font-weight="500">MCQ</text>
+<text x="14" y="38" font-family="DM Sans" font-size="8" fill="#8AE6DA">Independent retrieval</text>
+<text x="14" y="50" font-family="DM Sans" font-size="8" fill="#8AE6DA">Question generation</text>
+</g>
+ 
+<!-- Consensus -->
+<path d="M 90 215 L 90 230 L 245 230 L 245 245" stroke="#36AFA7" stroke-width="1.2"/>
+<path d="M 245 215 L 245 230" stroke="#36AFA7" stroke-width="1.2"/>
+<path d="M 241 241 L 245 245 L 249 241" stroke="#36AFA7" stroke-width="1.2"/>
+ 
+<g transform="translate(180,250)">
+<rect width="130" height="40" rx="4" fill="url(#flow1)" stroke="#222224" stroke-width="1"/>
+<text x="65" y="18" text-anchor="middle" font-family="DM Sans" font-size="10" fill="#E8E8EA" font-weight="500">Consensus</text>
+<text x="65" y="32" text-anchor="middle" font-family="DM Sans" font-size="8" fill="#666669">UAA + VCA</text>
+</g>
+ 
+<!-- CMA -->
+<path d="M 245 295 L 245 310" stroke="#36AFA7" stroke-width="1.2"/>
+<path d="M 241 306 L 245 310 L 249 306" stroke="#36AFA7" stroke-width="1.2"/>
+ 
+<g transform="translate(165,315)">
+<rect width="160" height="60" rx="4" fill="url(#flow1)" stroke="#E8B86D" stroke-width="1"/>
+<text x="14" y="22" font-family="DM Sans" font-size="10" fill="#E8B86D" font-weight="500">CMA</text>
+<text x="14" y="38" font-family="DM Sans" font-size="8" fill="#8AE6DA">Independent retrieval</text>
+<text x="14" y="50" font-family="DM Sans" font-size="8" fill="#8AE6DA">Next question (no corpus citation)</text>
+</g>
+ 
+<!-- Loop arrow -->
+<path d="M 165 345 L 50 345 L 50 75 L 0 75" stroke="#36AFA7" stroke-width="1" stroke-dasharray="3,3" fill="none"/>
+<path d="M 6 71 L 0 75 L 6 79" stroke="#36AFA7" stroke-width="1" fill="none"/>
+<text x="55" y="200" font-family="DM Sans" font-size="9" fill="#666669" font-style="italic">Loop until completion</text>
+ 
+<!-- RGA after completion -->
+<g transform="translate(500,250)">
+<rect width="280" height="60" rx="4" fill="#083F3C" stroke="#1A7A74" stroke-width="1"/>
+<text x="14" y="22" font-family="DM Sans" font-size="10" fill="#E8FAF8" font-weight="500">RGA</text>
+<text x="14" y="38" font-family="DM Sans" font-size="8" fill="#8AE6DA">No retrieval · Synthesizes from upstream output</text>
+<text x="14" y="50" font-family="DM Sans" font-size="8" fill="#8AE6DA">Final report with corpus woven in</text>
+</g>
+<path d="M 315 270 L 495 270" stroke="#36AFA7" stroke-width="1" stroke-dasharray="3,3" fill="none"/>
+<path d="M 490 266 L 495 270 L 490 274" stroke="#36AFA7" stroke-width="1" fill="none"/>
+<text x="350" y="265" font-family="DM Sans" font-size="9" fill="#666669" font-style="italic">After completion</text>
+</g>
+</svg>
+<div class="viz-cap">Three-phase corpus mode lifecycle</div>
+</div>
+ 
+<h2>Phase 1: Library management (independent of assessment)</h2>
+<p>A user uploads documents to their personal library through the platform's document library interface. Each upload is processed by the RAG indexing pipeline (chunking, embedding) and an overview is generated. Documents persist in the library across assessments. Users can manage their library independently of any specific assessment activity.</p>
+ 
+<h2>Phase 2: Assessment configuration</h2>
+<div class="flow-step">
+<div class="n">1</div>
+<div class="body"><div class="ttl">ACA intake</div><div class="desc">The creator begins an assessment configuration session. ACA conducts standard intake.</div></div>
+</div>
+<div class="flow-step">
+<div class="n">2</div>
+<div class="body"><div class="ttl">Library question</div><div class="desc">After intake, ACA asks whether documents from the library are relevant. If no or empty library, configuration proceeds without corpus mode.</div></div>
+</div>
+<div class="flow-step">
+<div class="n">3</div>
+<div class="body"><div class="ttl">Document selection</div><div class="desc">Platform surfaces the library; creator selects one or more documents.</div></div>
+</div>
+<div class="flow-step">
+<div class="n">4</div>
+<div class="body"><div class="ttl">Role determination</div><div class="desc">ACA asks about role: focus or background. One role applies to the entire selection.</div></div>
+</div>
+<div class="flow-step">
+<div class="n">5</div>
+<div class="body"><div class="ttl">Corpus survey</div><div class="desc">ACA queries RAG for the overview of selected documents.</div></div>
+</div>
+<div class="flow-step">
+<div class="n">6</div>
+<div class="body"><div class="ttl">Informed proposal</div><div class="desc">ACA uses overview to inform proposals for domain, sub-topics, purpose. Standard proposal phase proceeds; creator approves or refines.</div></div>
+</div>
+<div class="flow-step">
+<div class="n">7</div>
+<div class="body"><div class="ttl">Domain Context Block generation</div><div class="desc">ACA generates the Domain Context Block, now including a CORPUS section with selected document IDs and role parameter.</div></div>
+</div>
+ 
+<h2>Phase 3: Assessment runtime</h2>
+<p>When the assessment begins, all five runtime agents are initialized with their composed prompts (Core + Archetype + Domain + Corpus Mode Addendum) and receive the persistent corpus overview as part of their working context.</p>
+ 
+<p>Each turn cycle proceeds as follows:</p>
+<div class="flow-step">
+<div class="n">1</div>
+<div class="body"><div class="ttl">Candidate responds</div><div class="desc">The candidate provides a response to CMA's question.</div></div>
+</div>
+<div class="flow-step">
+<div class="n">2</div>
+<div class="body"><div class="ttl">Fact Checker</div><div class="desc">Extracts and verifies factual claims. In focus mode, factual accuracy is evaluated against corpus content.</div></div>
+</div>
+<div class="flow-step">
+<div class="n">3</div>
+<div class="body"><div class="ttl">UAA + VCA + MCQ in parallel</div><div class="desc">Each agent independently formulates 2-3 queries to the RAG system, retrieves up to 5 chunks per query, and proceeds with its standard work. UAA and VCA produce analysis; MCQ generates the engagement question.</div></div>
+</div>
+<div class="flow-step">
+<div class="n">4</div>
+<div class="body"><div class="ttl">Consensus</div><div class="desc">UAA and VCA exchange analyses and reach consensus through the standard protocol. Disagreements may turn on corpus-specific points; resolved through evidence exchange (including each agent's retrieved chunks).</div></div>
+</div>
+<div class="flow-step">
+<div class="n">5</div>
+<div class="body"><div class="ttl">CMA receives consensus</div><div class="desc">CMA formulates its own queries to ground the next conversational question. Generates question with corpus content woven in as substance, no direct corpus references.</div></div>
+</div>
+<div class="flow-step">
+<div class="n">6</div>
+<div class="body"><div class="ttl">Loop</div><div class="desc">The cycle repeats until completion criteria are met.</div></div>
+</div>
+ 
+<h2>Phase 4: Report generation</h2>
+<p>When the assessment completes, RGA receives the full analytical output stream, the conversation transcript, and the persistent corpus overview. RGA does not query the RAG system. RGA synthesizes the report using the existing dual-layer structure. Corpus engagement is woven into existing report sections without adding new structural sections. The role parameter shifts narrative emphasis: focus mode produces a report where corpus engagement is a primary dimension; background mode produces a report where corpus is one dimension among others.</p>
+</div>
+ 
+<!-- ============ OPEN QUESTIONS ============ -->
+<div class="pg" id="open">
+<div class="pn">Implementation · 08</div>
+<h1>Open Questions for the Dev Team</h1>
+<p class="lead">These questions are surfaced for the development team to resolve. They are infrastructure decisions that affect implementation but do not change the architectural design.</p>
+ 
+<div class="card">
+<div class="label">Infrastructure</div>
+<h3>Chunking strategy</h3>
+<p>The current RAG implementation produces mid-word chunk boundaries (visible in the Knowledge Base Viewer). Semantic-aware chunking that respects sentence and paragraph boundaries will produce noticeably better retrieval quality for assessment use. The development team should review the current chunking strategy and upgrade to semantic-aware chunking.</p>
+</div>
+ 
+<div class="card">
+<div class="label">Infrastructure</div>
+<h3>Duplicate chunk indexing</h3>
+<p>The Knowledge Base Viewer shows duplicate indexing of identical chunks (#1 and #260, #2 and #261). This degrades retrieval quality and inflates indexing cost. The cause should be diagnosed and resolved.</p>
+</div>
+ 
+<div class="card">
+<div class="label">Infrastructure</div>
+<h3>Embedding model selection</h3>
+<p>The choice of embedding model determines the floor on retrieval quality. The current model should be reviewed for fitness against assessment use cases. Domain-tuned embeddings may be worth evaluating for certified domain assessments where the corpus content is specialized.</p>
+</div>
+ 
+<div class="card">
+<div class="label">Implementation</div>
+<h3>Corpus overview generation specifics</h3>
+<p>The exact format and depth of the corpus overview generated at indexing time is an implementation detail. The overview must be structured enough to inform agent behavior, substantial enough to be useful, and constrained enough not to consume excessive token budget when included in five agents' contexts throughout an assessment.</p>
+</div>
+ 
+<div class="card">
+<div class="label">Implementation</div>
+<h3>Multi-document overview composition</h3>
+<p>When multiple documents are selected for an assessment, per-document overviews must be composed into a coherent multi-document overview (or passed sequentially) for ACA and runtime agent consumption. The composition strategy is an implementation detail.</p>
+</div>
+ 
+<div class="card">
+<div class="label">Tuning</div>
+<h3>Query budget tuning</h3>
+<p>The starting parameters of two to three queries per turn with up to five chunks each are recommendations. Production behavior should be observed and the budgets tuned based on retrieval quality, latency, and downstream analytical quality.</p>
+</div>
+ 
+<div class="card">
+<div class="label">Performance</div>
+<h3>Latency budgets</h3>
+<p>Per-turn retrieval adds latency to each assessment turn. Acceptable latency budgets need to be established and the retrieval interface engineered to meet them.</p>
+</div>
+</div>
+ 
+<!-- ============ BUILD ============ -->
+<div class="pg" id="build">
+<div class="pn">Implementation · 09</div>
+<h1>Build Sequencing</h1>
+<p class="lead">The following sequence is recommended for building Corpus-Grounded Mode. Each phase has dependencies; later phases assume completion of earlier ones.</p>
+ 
+<div class="phase">
+<div class="head">
+<div>
+<div class="lbl">Phase 1</div>
+<div class="name">Platform infrastructure</div>
+</div>
+<div class="dep">No dependencies</div>
+</div>
+<div class="desc">Document library, RAG indexing pipeline improvements (chunking and duplication fixes), corpus overview generation, retrieval interface, and Domain Context Block CORPUS section support. These are prerequisites for all addendum work and have no dependencies on the addendum design beyond what's specified in this document.</div>
+</div>
+ 
+<div class="phase">
+<div class="head">
+<div>
+<div class="lbl">Phase 2</div>
+<div class="name">ACA</div>
+</div>
+<div class="dep">Depends on Phase 1</div>
+</div>
+<div class="desc">The ACA addendum or rewrite is the first agent work. ACA's behavior at configuration time gates the runtime experience. Building ACA first allows the team to validate the configuration flow and the Domain Context Block CORPUS section against real platform behavior before runtime agent work begins.</div>
+</div>
+ 
+<div class="phase">
+<div class="head">
+<div>
+<div class="lbl">Phase 3</div>
+<div class="name">Runtime agent addenda</div>
+</div>
+<div class="dep">Depends on Phases 1 and 2</div>
+</div>
+<div class="desc">The five runtime agent addenda (UAA, VCA, MCQ, CMA, RGA) can be built in parallel, since they each compose with their respective existing prompts independently. Each addendum is a single document that works across all archetypes and certified domain assessments for that agent. Recommended order if parallel work is not feasible: UAA, VCA, MCQ, CMA, RGA.</div>
+</div>
+ 
+<div class="phase">
+<div class="head">
+<div>
+<div class="lbl">Phase 4</div>
+<div class="name">End-to-end testing</div>
+</div>
+<div class="dep">Depends on Phases 1-3</div>
+</div>
+<div class="desc">Once all addenda are built and platform infrastructure is in place, end-to-end assessment testing in corpus mode validates the integrated system. Both focus and background modes should be tested across at least one Classic archetype assessment and one certified domain assessment.</div>
+</div>
+ 
+<div class="phase">
+<div class="head">
+<div>
+<div class="lbl">Phase 5</div>
+<div class="name">Production rollout</div>
+</div>
+<div class="dep">Depends on Phase 4</div>
+</div>
+<div class="desc">After end-to-end validation, Corpus-Grounded Mode can be made available to assessment creators on the platform.</div>
+</div>
+ 
+<div class="divider"><span>End of Document</span><div class="ln"></div></div>
+ 
+<p style="text-align:center;color:var(--i4);font-style:italic;font-size:11px;margin-top:32px">ELEMENT · Corpus-Grounded Mode · Architectural Design Document</p>
+</div>
+ 
+</main>
+ 
+<script>
+// Page navigation
+const navLinks = document.querySelectorAll('.nav-link');
+const pages = document.querySelectorAll('.pg');
+ 
+navLinks.forEach(link => {
+  link.addEventListener('click', e => {
+    e.preventDefault();
+    const targetPg = link.dataset.pg;
+    const targetAgent = link.dataset.agent;
+ 
+    pages.forEach(p => p.classList.remove('active'));
+    document.getElementById(targetPg).classList.add('active');
+ 
+    navLinks.forEach(l => l.classList.remove('active'));
+    link.classList.add('active');
+ 
+    // If clicking sub-link for an agent, also activate the agent tab
+    if (targetAgent) {
+      const agentTabs = document.querySelectorAll('.agent-tab');
+      const agentPgs = document.querySelectorAll('.agent-pg');
+      agentTabs.forEach(t => t.classList.remove('active'));
+      agentPgs.forEach(p => p.classList.remove('active'));
+      document.querySelector(`.agent-tab[data-agent="${targetAgent}"]`).classList.add('active');
+      document.getElementById(`agent-${targetAgent}`).classList.add('active');
+    }
+ 
+    window.scrollTo({top: 0, behavior: 'smooth'});
+  });
+});
+ 
+// Agent tab switching within the agents page
+const agentTabs = document.querySelectorAll('.agent-tab');
+const agentPgs = document.querySelectorAll('.agent-pg');
+ 
+agentTabs.forEach(tab => {
+  tab.addEventListener('click', () => {
+    const targetAgent = tab.dataset.agent;
+    agentTabs.forEach(t => t.classList.remove('active'));
+    agentPgs.forEach(p => p.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById(`agent-${targetAgent}`).classList.add('active');
+  });
+});
+</script>
+ 
+</body>
+</html>
+ 
